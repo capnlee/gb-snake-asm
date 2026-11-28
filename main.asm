@@ -56,16 +56,15 @@ ClearOAM:
     ld [snakeX], a
     ld [snakeY], a
 	ld [tailY], a
-	ld a, 6
+	ld a, 5
 	ld [tailX], a 
     ld a, HEAD_R
-    ld [snakeDir], a
+    ld [newDir], a
+    ld [oldDir], a
 
     call WaitVBlank
 
 Main:
-	
-
     call WaitNotVBlank
 
     ld a, [wFrameCounter]
@@ -80,121 +79,165 @@ CheckLeft:
     ld a, [wNewKeys]
     and a, PAD_LEFT
     jp z, CheckRight
+    ld a, [oldDir]
+    cp HEAD_R
+    jp z, CheckRight
     ld a, HEAD_L
-    ld [snakeDir], a
+    ld [newDir], a
     jp DoneDirChecking
 
 CheckRight:
     ld a, [wNewKeys]
     and a, PAD_RIGHT
     jp z, CheckUp
+    ld a, [oldDir]
+    cp HEAD_L
+    jp z, CheckUp
     ld a, HEAD_R
-    ld [snakeDir], a
+    ld [newDir], a
     jp DoneDirChecking
 
 CheckUp:
     ld a, [wNewKeys]
     and a, PAD_UP
     jp z, CheckDown
+    ld a, [oldDir]
+    cp HEAD_D
+    jp z, CheckDown
     ld a, HEAD_U
-    ld [snakeDir], a
+    ld [newDir], a
     jp DoneDirChecking
 
 CheckDown:
     ld a, [wNewKeys]
     and a, PAD_DOWN
     jp z, DoneDirChecking
+    ld a, [oldDir]
+    cp HEAD_U
+    jp z, DoneDirChecking
     ld a, HEAD_D
-    ld [snakeDir], a
+    ld [newDir], a
 
 DoneDirChecking:
-
     ld a, [wFrameCounter]
     cp 8
     jp nz, EndLoop
     xor a
     ld [wFrameCounter], a
 
-Move:
-
+SnakeHeadToBody:
 ; turn the previous snake head into a body piece
     ld a, [snakeX]
     ld b, a
     ld a, [snakeY]
     ld c, a
-    call GetTile ; set the current tile as the old head position
-; determine which body part to replace it with
-    ld a, [snakeDir]
+    call GetTile; set hl to the tile pos
+    ld a, [newDir]
     ld b, a
     ld a, [hl]
     ld c, a
     call ChooseBodyPiece
-DrawBodyTile:
+; draw the snake body piece, replacing the head
     ld [hl], a
 
-CheckMoveLeft:
-    ld a, [snakeDir]
-    sub a, HEAD_L
-    jp nz, CheckMoveRight
-MoveLeft:
-    ld a, [snakeX]
-    sub a, 1
-    jp nc, MoveLeftNoWrap
-    ld a, SCREEN_WIDTH
-	dec a
-MoveLeftNoWrap:
-    ld [snakeX], a
-    jp DoneMoving
-CheckMoveRight:
-    ld a, [snakeDir]
-    sub a, HEAD_R
-    jp nz, CheckMoveUp
-MoveRight:
-    ld a, [snakeX]
-    inc a
-	cp SCREEN_WIDTH
-    jp nz, MoveRightNoWrap
-    xor a
-MoveRightNoWrap:
-    ld [snakeX], a
-    jp DoneMoving
-CheckMoveUp:
-    ld a, [snakeDir]
-    sub a, HEAD_U
-    jp nz, CheckMoveDown
-MoveUp:
-	ld a, [snakeY]
-	sub a, 1
-	jp nc, MoveUpNoWrap
-	ld a, SCREEN_HEIGHT
-	dec a
-MoveUpNoWrap:
-	ld [snakeY], a
-	jp DoneMoving
-CheckMoveDown:
-	ld a, [snakeDir]
-	sub a, HEAD_D
-	jp nz, DoneMoving
-MoveDown:
-	ld a, [snakeY]
-	inc a
-	cp SCREEN_HEIGHT
-	jp nz, MoveDownNoWrap
-	xor a
-MoveDownNoWrap:
-	ld [snakeY], a
-	jp DoneMoving
+SnakeTailToEmpty:
+; replace the snakes tail with an empty space
+    ld a, [tailX]
+    ld b, a
+    ld a, [tailY]
+    ld c, a
+    call GetTile; set hl to the tile pos
+    ld a, [hl] ; grab the tail type
+    ld d, a
+    ld a, EMPTY
+    ld [hl], a ;delete the tail
+    ld a, d
+    sub a, 12; switches tail directions to head directions for MoveTile
+    ld d, a
+    call MoveOneTile
+    ld a, b
+    ld [tailX], a
+    ld a, c
+    ld [tailY], a
+    call GetTile
 
-DoneMoving:
+CheckTailDirection:
+    ; the direction the tail was facing is not necessarily the direction it should still be facing
+    ld a, [hl]
+    cp BODY_H
+    ; if the body piece we're replacing is a straight piece, we don't need to change it
+    jp z, TailDirSkip
+    cp BODY_V
+    jp z, TailDirSkip
+TailDirCheckDL:
+    cp BODY_TURN_D_L
+    jp nz, TailDirCheckUL
+    ld a, d
+    cp HEAD_R
+    jp z, TailDirDown
+    jp TailDirLeft
+TailDirCheckUL:
+    cp BODY_TURN_L_U
+    jp nz, TailDirCheckUR
+    ld a, d
+    cp HEAD_D
+    jp z, TailDirLeft
+    jp TailDirUp
+TailDirCheckUR:
+    cp BODY_TURN_U_R
+    jp nz, TailDirCheckDR
+    ld a, d
+    cp HEAD_L
+    jp z, TailDirUp
+    jp TailDirRight
+TailDirCheckDR:
+    ld a, d
+    cp HEAD_L
+    jp z, TailDirDown
+    jp TailDirRight
+TailDirSkip: ; straight body piece, relax guy
+    ld a, d
+    jp DoneTailDirChecking
+TailDirUp:
+    ld a, HEAD_U
+    jp DoneTailDirChecking
+TailDirLeft:
+    ld a, HEAD_L
+    jp DoneTailDirChecking
+TailDirDown:
+    ld a, HEAD_D
+    jp DoneTailDirChecking
+TailDirRight:
+    ld a, HEAD_R
 
+DoneTailDirChecking:
+    add a, 12
+    ld [hl], a
+
+UpdateSnakePos:
+; update the snakex and snakey positions
+    ld a, [snakeX]
+    ld b, a
+    ld a, [snakeY]
+    ld c, a
+    ld a, [newDir]
+    ld [oldDir], a
+    ld d, a
+    call MoveOneTile
+    ld a, b
+    ld [snakeX], a
+    ld a, c
+    ld [snakeY], a
+
+DrawSnakeHead:
 ; get the tile position of the snake
     ld a, [snakeX]
     ld b, a
     ld a, [snakeY]
     ld c, a
     call GetTile
-DrawHead:
-    ld a, [snakeDir]
+; draw the snakes head
+    ld a, [newDir]
     ld [hl], a
 
 
@@ -230,6 +273,60 @@ ChooseBodyPiece.DoneFlipping:
     add a, b
     ret
 
+;b = the x value
+;c = the y value
+;d = the direction
+; will update the b or c value (including wrapping)
+MoveOneTile:
+    ld a, d
+    sub a, HEAD_L
+    jp nz, MoveOneTile.CheckMoveRight
+MoveOneTile.MoveLeft:
+    ld a, b
+    sub a, 1
+    jp nc, MoveOneTile.MoveLeftNoWrap
+    ld a, SCREEN_WIDTH
+	dec a
+MoveOneTile.MoveLeftNoWrap:
+    ld b, a
+    ret
+MoveOneTile.CheckMoveRight:
+    ld a, d
+    sub a, HEAD_R
+    jp nz, MoveOneTile.CheckMoveUp
+MoveOneTile.MoveRight:
+    ld a, b
+    inc a
+	cp SCREEN_WIDTH
+    jp nz, MoveOneTile.MoveRightNoWrap
+    xor a
+MoveOneTile.MoveRightNoWrap:
+    ld b, a
+    ret
+MoveOneTile.CheckMoveUp:
+    ld a, d
+    sub a, HEAD_U
+    jp nz, MoveOneTile.CheckMoveDown
+MoveOneTile.MoveUp:
+	ld a, c
+	sub a, 1
+	jp nc, MoveOneTile.MoveUpNoWrap
+	ld a, SCREEN_HEIGHT
+	dec a
+MoveOneTile.MoveUpNoWrap:
+	ld c, a
+	ret
+MoveOneTile.CheckMoveDown:
+	ld a, c
+	inc a
+	cp SCREEN_HEIGHT
+	jp nz, MoveOneTile.MoveDownNoWrap
+	xor a
+MoveOneTile.MoveDownNoWrap:
+	ld c, a
+	ret
+
+
 ; Pauses execution while we wait for the next VBlank
 WaitVBlank:
 	ld a, [rLY]
@@ -260,6 +357,7 @@ MemCopy:
 ; with an xpos loaded into b and a ypos loaded into c
 ; will set hl to the correct tile location
 GetTile:
+    push de
 	ld hl, TILEMAP0
 	ld a, c
 	cp 0
@@ -275,6 +373,7 @@ SetX:
     ld e, a
     ld d, 0
 	add hl, de
+    pop de
     ret
 
 ; Updates the wCurKeys and wNewKeys globals
@@ -324,7 +423,8 @@ wCurKeys: db
 wNewKeys: db
 
 SECTION "Snake Data", WRAM0
-snakeDir: db
+newDir: db
+oldDir: db
 snakeX: db
 snakeY: db
 tailX: db
