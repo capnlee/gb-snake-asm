@@ -1,0 +1,5 @@
+{
+    "scripts": {
+        "build": "taskkill /IM bgb.exe & wsl ./build.sh & bgb output.gb"
+    }
+}
