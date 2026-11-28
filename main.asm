@@ -58,7 +58,7 @@ ClearOAM:
 	ld [tailY], a
 	ld a, 6
 	ld [tailX], a 
-    ld a, PAD_RIGHT
+    ld a, HEAD_R
     ld [snakeDir], a
 
     call WaitVBlank
@@ -111,7 +111,7 @@ DoneDirChecking:
 
     ld a, [wFrameCounter]
     cp 8
-    jp nz, DoneMoving
+    jp nz, EndLoop
     xor a
     ld [wFrameCounter], a
 
@@ -122,17 +122,20 @@ Move:
     ld b, a
     ld a, [snakeY]
     ld c, a
-    call GetTile ; set the current tile as 
+    call GetTile ; set the current tile as the old head position
+; determine which body part to replace it with
     ld a, [snakeDir]
+    ld b, a
     ld a, [hl]
-    cp HEAD_R
-    jp nz, CompareDown
-    ld 
-CompareDown:
+    ld c, a
+    call ChooseBodyPiece
+DrawBodyTile:
+    ld [hl], a
+
 CheckMoveLeft:
     ld a, [snakeDir]
-    and a, HEAD_L
-    jp z, CheckMoveRight
+    sub a, HEAD_L
+    jp nz, CheckMoveRight
 MoveLeft:
     ld a, [snakeX]
     sub a, 1
@@ -144,8 +147,8 @@ MoveLeftNoWrap:
     jp DoneMoving
 CheckMoveRight:
     ld a, [snakeDir]
-    and a, HEAD_R
-    jp z, CheckMoveUp
+    sub a, HEAD_R
+    jp nz, CheckMoveUp
 MoveRight:
     ld a, [snakeX]
     inc a
@@ -157,8 +160,8 @@ MoveRightNoWrap:
     jp DoneMoving
 CheckMoveUp:
     ld a, [snakeDir]
-    and a, HEAD_U
-    jp z, CheckMoveDown
+    sub a, HEAD_U
+    jp nz, CheckMoveDown
 MoveUp:
 	ld a, [snakeY]
 	sub a, 1
@@ -170,8 +173,8 @@ MoveUpNoWrap:
 	jp DoneMoving
 CheckMoveDown:
 	ld a, [snakeDir]
-	and a, HEAD_D
-	jp z, DoneMoving
+	sub a, HEAD_D
+	jp nz, DoneMoving
 MoveDown:
 	ld a, [snakeY]
 	inc a
@@ -190,32 +193,42 @@ DoneMoving:
     ld a, [snakeY]
     ld c, a
     call GetTile
-SnakeFaceDir:
-	ld a, [snakeDir]
-FaceRight:
-	cp PAD_RIGHT
-	jp nz, FaceDown
-	ld a, HEAD_R
-	jp DrawHead
-FaceDown:
-	cp PAD_DOWN
-    jp nz, FaceLeft
-    ld a, HEAD_D
-    jp DrawHead
-FaceLeft:
-    cp PAD_LEFT
-    jp nz, FaceUp
-    ld a, HEAD_L
-    jp DrawHead
-FaceUp:
-    ld a, HEAD_U
-
-
 DrawHead:
+    ld a, [snakeDir]
     ld [hl], a
 
 
+EndLoop:
     jp Main
+
+; b = the next head direction
+; c = the current snake head direction (that will be overwritten)
+; returns the body piece to draw to a
+ChooseBodyPiece:
+    ; first thing to do is flip the value of c to find out where it came from rather than went to
+    ld a, c
+ChooseBodyPiece.CheckRight:
+    cp HEAD_R
+    jp nz, ChooseBodyPiece.CheckLeft
+    ld a, HEAD_L
+    jp ChooseBodyPiece.DoneFlipping
+ChooseBodyPiece.CheckLeft:
+    cp HEAD_L
+    jp nz, ChooseBodyPiece.CheckUp
+    ld a, HEAD_R
+    jp ChooseBodyPiece.DoneFlipping
+ChooseBodyPiece.CheckUp:
+    cp HEAD_U
+    jp nz, ChooseBodyPiece.CheckDown
+    ld a, HEAD_D
+    jp ChooseBodyPiece.DoneFlipping
+ChooseBodyPiece.CheckDown:
+    ld a, HEAD_U
+ChooseBodyPiece.DoneFlipping:
+    ; i've made all of the pieces sit in the spot in the tiles
+    ; that adding them together gets you the result you want
+    add a, b
+    ret
 
 ; Pauses execution while we wait for the next VBlank
 WaitVBlank:

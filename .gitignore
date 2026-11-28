@@ -1,0 +1,6 @@
+*.gbr
+*.o
+*.ai.asm
+*.gb
+*.gbc
+*.sym
