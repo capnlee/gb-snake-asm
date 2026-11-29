@@ -357,23 +357,19 @@ MemCopy:
 ; with an xpos loaded into b and a ypos loaded into c
 ; will set hl to the correct tile location
 GetTile:
-    push de
-	ld hl, TILEMAP0
-	ld a, c
-	cp 0
-	jp z, SetX
-SetY:
-    ld de, TILEMAP_WIDTH
-	add hl, de
-	dec a
-	jp z, SetX
-	jp SetY
-SetX:
-    ld a, b
-    ld e, a
-    ld d, 0
-	add hl, de
-    pop de
+    ld a, c
+    srl a
+    srl a
+    srl a
+    add a, HIGH(TILEMAP0)
+    ld h, a
+
+    ld a, c
+    and a, 7
+    swap a
+    add a, a
+    add a, b
+    ld l, a
     ret
 
 ; Updates the wCurKeys and wNewKeys globals
