@@ -1,6 +1,18 @@
 INCLUDE "hardware.inc"
 INCLUDE "tiles.inc"
 
+SECTION "GameVariables", WRAM0
+wCurKeys: db
+wNewKeys: db
+wGameState: db
+
+wNewDir: db
+wOldDir: db
+wSnakeX: db
+wSnakeY: db
+wTailX: db
+wTailY: db
+
 SECTION "Header", ROM0[$100]
 
 	jp EntryPoint
@@ -13,7 +25,7 @@ EntryPoint:
     call WaitVBlank
 
 ; Turn the LCD off
-	ld a, 0
+	xor a
 	ld [rLCDC], a
 
 ; Copy tile data
@@ -53,14 +65,14 @@ ClearOAM:
 	ld [wCurKeys], a
 	ld [wNewKeys], a
     ld a, 8
-    ld [snakeX], a
-    ld [snakeY], a
-	ld [tailY], a
+    ld [wSnakeX], a
+    ld [wSnakeY], a
+	ld [wTailY], a
 	ld a, 5
-	ld [tailX], a 
+	ld [wTailX], a 
     ld a, HEAD_R
-    ld [newDir], a
-    ld [oldDir], a
+    ld [wNewDir], a
+    ld [wOldDir], a
 
     call WaitVBlank
 
@@ -79,44 +91,44 @@ CheckLeft:
     ld a, [wNewKeys]
     and a, PAD_LEFT
     jp z, CheckRight
-    ld a, [oldDir]
+    ld a, [wOldDir]
     cp HEAD_R
     jp z, CheckRight
     ld a, HEAD_L
-    ld [newDir], a
+    ld [wNewDir], a
     jp DoneDirChecking
 
 CheckRight:
     ld a, [wNewKeys]
     and a, PAD_RIGHT
     jp z, CheckUp
-    ld a, [oldDir]
+    ld a, [wOldDir]
     cp HEAD_L
     jp z, CheckUp
     ld a, HEAD_R
-    ld [newDir], a
+    ld [wNewDir], a
     jp DoneDirChecking
 
 CheckUp:
     ld a, [wNewKeys]
     and a, PAD_UP
     jp z, CheckDown
-    ld a, [oldDir]
+    ld a, [wOldDir]
     cp HEAD_D
     jp z, CheckDown
     ld a, HEAD_U
-    ld [newDir], a
+    ld [wNewDir], a
     jp DoneDirChecking
 
 CheckDown:
     ld a, [wNewKeys]
     and a, PAD_DOWN
     jp z, DoneDirChecking
-    ld a, [oldDir]
+    ld a, [wOldDir]
     cp HEAD_U
     jp z, DoneDirChecking
     ld a, HEAD_D
-    ld [newDir], a
+    ld [wNewDir], a
 
 DoneDirChecking:
     ld a, [wFrameCounter]
@@ -127,12 +139,12 @@ DoneDirChecking:
 
 SnakeHeadToBody:
 ; turn the previous snake head into a body piece
-    ld a, [snakeX]
+    ld a, [wSnakeX]
     ld b, a
-    ld a, [snakeY]
+    ld a, [wSnakeY]
     ld c, a
     call GetTile; set hl to the tile pos
-    ld a, [newDir]
+    ld a, [wNewDir]
     ld b, a
     ld a, [hl]
     ld c, a
@@ -142,9 +154,9 @@ SnakeHeadToBody:
 
 SnakeTailToEmpty:
 ; replace the snakes tail with an empty space
-    ld a, [tailX]
+    ld a, [wTailX]
     ld b, a
-    ld a, [tailY]
+    ld a, [wTailY]
     ld c, a
     call GetTile; set hl to the tile pos
     ld a, [hl] ; grab the tail type
@@ -156,9 +168,9 @@ SnakeTailToEmpty:
     ld d, a
     call MoveOneTile
     ld a, b
-    ld [tailX], a
+    ld [wTailX], a
     ld a, c
-    ld [tailY], a
+    ld [wTailY], a
     call GetTile
 
 CheckTailDirection:
@@ -215,29 +227,29 @@ DoneTailDirChecking:
     ld [hl], a
 
 UpdateSnakePos:
-; update the snakex and snakey positions
-    ld a, [snakeX]
+; update the wSnakeX and wSnakeY positions
+    ld a, [wSnakeX]
     ld b, a
-    ld a, [snakeY]
+    ld a, [wSnakeY]
     ld c, a
-    ld a, [newDir]
-    ld [oldDir], a
+    ld a, [wNewDir]
+    ld [wOldDir], a
     ld d, a
     call MoveOneTile
     ld a, b
-    ld [snakeX], a
+    ld [wSnakeX], a
     ld a, c
-    ld [snakeY], a
+    ld [wSnakeY], a
 
 DrawSnakeHead:
 ; get the tile position of the snake
-    ld a, [snakeX]
+    ld a, [wSnakeX]
     ld b, a
-    ld a, [snakeY]
+    ld a, [wSnakeY]
     ld c, a
     call GetTile
 ; draw the snakes head
-    ld a, [newDir]
+    ld a, [wNewDir]
     ld [hl], a
 
 
@@ -413,15 +425,3 @@ UpdateKeys:
 
 SECTION "Counter", WRAM0
 wFrameCounter: db
-
-SECTION "Input Variables", WRAM0
-wCurKeys: db
-wNewKeys: db
-
-SECTION "Snake Data", WRAM0
-newDir: db
-oldDir: db
-snakeX: db
-snakeY: db
-tailX: db
-tailY: db
