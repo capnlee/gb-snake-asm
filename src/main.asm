@@ -28,26 +28,27 @@ EntryPoint:
 	xor a
 	ld [rLCDC], a
 
+TitleScreen:
 ; Copy tile data
 	ld de, Tile
 	ld hl, $9000
 	ld bc, TileEnd - Tile
 	call MemCopy
 
-; Copy tile map
-    ld de, TileMap
+    ld de, TitleScreenMap
     ld hl, TILEMAP0
-    ld bc, TileMapEnd - TileMap
+    ld bc, TitleScreenMapEnd - TitleScreenMap
     call MemCopy
 
+; not currently using sprites so i'm commenting this out for a bit
 ; Clear all sprites (this area of memory may be random after boot-up)
-	ld a, 0
-	ld b, 160
-	ld hl, STARTOF(OAM)
-ClearOAM:
-	ld [hli], a
-	dec b
-	jp nz, ClearOAM
+; 	ld a, 0
+; 	ld b, 160
+; 	ld hl, STARTOF(OAM)
+; ClearOAM:
+; 	ld [hli], a
+; 	dec b
+; 	jp nz, ClearOAM
 
 ; Turn the LCD on
 	ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON
@@ -58,6 +59,27 @@ ClearOAM:
 	ld [rBGP], a
 	ld a, %11100100
 	ld [rOBP0], a
+
+TitleScreenLoop:
+    call UpdateKeys
+    ld a, [wCurKeys]
+    and PAD_START
+    jr z, TitleScreenLoop
+
+    call FadeOutLoop
+	xor a
+	ld [rLCDC], a
+
+; Copy tile map
+    ld de, TileMap
+    ld hl, TILEMAP0
+    ld bc, TileMapEnd - TileMap
+    call MemCopy
+
+	ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON
+	ld [rLCDC], a
+
+    call FadeInLoop
 
 ; inialise global variables
 	xor a
@@ -84,8 +106,6 @@ Main:
     ld [wFrameCounter], a
 
 	call UpdateKeys
-
-    call WaitVBlank
 
 CheckLeft:
     ld a, [wNewKeys]
@@ -131,6 +151,9 @@ CheckDown:
     ld [wNewDir], a
 
 DoneDirChecking:
+    call WaitVBlank
+
+
     ld a, [wFrameCounter]
     cp 8
     jp nz, EndLoop
@@ -341,15 +364,21 @@ MoveOneTile.MoveDownNoWrap:
 
 ; Pauses execution while we wait for the next VBlank
 WaitVBlank:
+    push af
+.Wait:
 	ld a, [rLY]
 	cp 144
-	jp c, WaitVBlank
+	jp c, .Wait
+    pop af
     ret
 
 WaitNotVBlank:
+    push af
+.Wait:
     ld a, [rLY]
     cp 144
-    jp nc, WaitNotVBlank
+    jp nc, .Wait
+    pop af
     ret
 
 ; Copy bytes from one area to another
@@ -421,7 +450,59 @@ UpdateKeys:
 .knownret
 	ret
 
+FadeOutLoop:
+    push af
+    push bc
+    push de
+    ld de, FadeOutPalettes
+    ld c, FadeOutPalettesEnd - FadeOutPalettes
+FadeOutLoop.Loop
+    ld b, 4
+FadeOutLoop.Wait:
+    call WaitNotVBlank
+    call WaitVBlank
+    dec b
+    jr nz, FadeOutLoop.Wait
+    ld a, [de]
+    ld [rBGP], a
+    inc de
+    dec c
+    jr nz, FadeOutLoop.Loop
+    pop de
+    pop bc
+    pop af
+    ret
 
+FadeOutPalettes:
+    db %10010000, %01000000, %00000000
+FadeOutPalettesEnd:
+
+FadeInLoop:
+    push af
+    push bc
+    push de
+    ld de, FadeInPalettes
+    ld c, FadeInPalettesEnd - FadeInPalettes
+FadeInLoop.Loop
+    ld b, 4
+FadeInLoop.Wait:
+    call WaitNotVBlank
+    call WaitVBlank
+    dec b
+    jr nz, FadeInLoop.Wait
+    ld a, [de]
+    ld [rBGP], a
+    inc de
+    dec c
+    jr nz, FadeInLoop.Loop
+    pop de
+    pop bc
+    pop af
+    ret
+
+FadeInPalettes:
+    db %01000000, %10010000, %11100100
+FadeInPalettesEnd:
 
 SECTION "Counter", WRAM0
 wFrameCounter: db
