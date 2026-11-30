@@ -5,68 +5,47 @@ INCLUDE "inc/tiles.inc"
 Tile::
 
 ; EMPTY
-    DB $00,$00,$00,$00,$00,$00,$00,$00
-    DB $00,$00,$00,$00,$00,$00,$00,$00
+    INCBIN "gfx/2bpp/empty.2bpp"
 ; HEAD_R
-    DB $00,$00,$10,$38,$FC,$EE,$FF,$FE
-    DB $FE,$FF,$FE,$FC,$00,$00,$00,$00
+    INCBIN "gfx/2bpp/head_r.2bpp"
 ; HEAD_D
-    DB $3C,$3C,$3C,$3C,$3C,$3E,$3E,$3A
-    DB $3C,$3E,$3C,$3C,$38,$1C,$08,$10
+    INCBIN "gfx/2bpp/head_d.2bpp"
 ; BODY_TURN_R_D
-    DB $00,$00,$00,$00,$17,$0F,$3F,$1F
-    DB $1F,$3F,$3B,$3F,$3E,$3C,$3C,$3C
+    INCBIN "gfx/2bpp/body_turn_r_d.2bpp"
 ; HEAD_L
-    DB $00,$00,$08,$1C,$3F,$77,$FF,$7F
-    DB $7F,$FF,$7F,$3F,$00,$00,$00,$00
+    INCBIN "gfx/2bpp/head_l.2bpp"
 ; BODY_H
-    DB $00,$00,$00,$00,$FF,$FF,$FF,$FF
-    DB $FF,$FF,$FF,$FF,$00,$00,$00,$00
+    INCBIN "gfx/2bpp/body_h.2bpp"
 ; BODY_TURN_D_L
-    DB $00,$00,$00,$00,$E8,$F0,$FC,$F8
-    DB $F8,$FC,$DC,$FC,$7C,$3C,$3C,$3C
+    INCBIN "gfx/2bpp/body_turn_d_l.2bpp"
 ; EMPTY
-    DB $00,$00,$00,$00,$00,$00,$00,$00
-    DB $00,$00,$00,$00,$00,$00,$00,$00
+    INCBIN "gfx/2bpp/empty.2bpp"
 ; HEAD_U
-    DB $08,$10,$38,$1C,$3C,$3C,$3C,$3E
-    DB $3E,$3A,$3C,$3E,$3C,$3C,$3C,$3C
+    INCBIN "gfx/2bpp/head_u.2bpp"
 ; BODY_TURN_U_R
-    DB $3C,$3C,$3E,$3C,$3B,$3F,$1F,$3F
-    DB $3F,$1F,$17,$0F,$00,$00,$00,$00
+    INCBIN "gfx/2bpp/body_turn_u_r.2bpp"
 ; BODY_V
-    DB $3C,$3C,$3C,$3C,$3C,$3C,$3C,$3C
-    DB $3C,$3C,$3C,$3C,$3C,$3C,$3C,$3C
+    INCBIN "gfx/2bpp/body_v.2bpp"
 ; EMPTY
-    DB $00,$00,$00,$00,$00,$00,$00,$00
-    DB $00,$00,$00,$00,$00,$00,$00,$00
+    INCBIN "gfx/2bpp/empty.2bpp"
 ; BODY_TURN_L_U
-    DB $3C,$3C,$7C,$3C,$DC,$FC,$F8,$FC
-    DB $FC,$F8,$E8,$F0,$00,$00,$00,$00
+    INCBIN "gfx/2bpp/body_turn_l_u.2bpp"
 ;TAIL_R
-    DB $00,$00,$00,$00,$17,$0F,$3F,$1F
-    DB $7F,$3F,$3F,$1F,$00,$00,$00,$00
+    INCBIN "gfx/2bpp/tail_r.2bpp"
 ; TAIL_D
-    DB $00,$00,$10,$00,$38,$10,$3C,$38
-    DB $38,$3C,$3C,$3C,$3C,$3C,$3C,$3C
+    INCBIN "gfx/2bpp/tail_d.2bpp"
 ; APPLE
-    DB $00,$30,$24,$3C,$3E,$5A,$06,$42
-    DB $06,$42,$1C,$24,$3C,$18,$00,$00
+    INCBIN "gfx/2bpp/apple.2bpp"
 ; TAIL_L
-    DB $00,$00,$00,$00,$E8,$F0,$FC,$F8
-    DB $FE,$FC,$FC,$F8,$00,$00,$00,$00
+    INCBIN "gfx/2bpp/tail_l.2bpp"
 ; EMPTY
-    DB $00,$00,$00,$00,$00,$00,$00,$00
-    DB $00,$00,$00,$00,$00,$00,$00,$00
+    INCBIN "gfx/2bpp/empty.2bpp"
 ; EMPTY
-    DB $00,$00,$00,$00,$00,$00,$00,$00
-    DB $00,$00,$00,$00,$00,$00,$00,$00
+    INCBIN "gfx/2bpp/empty.2bpp"
 ; EMPTY
-    DB $00,$00,$00,$00,$00,$00,$00,$00
-    DB $00,$00,$00,$00,$00,$00,$00,$00
+    INCBIN "gfx/2bpp/empty.2bpp"
 ; TAIL_U
-    DB $3C,$3C,$3C,$3C,$3C,$3C,$38,$3C
-    DB $3C,$38,$38,$10,$10,$00,$00,$00
+    INCBIN "gfx/2bpp/tail_u.2bpp"
 
 TileEnd::
 
