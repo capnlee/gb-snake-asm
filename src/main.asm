@@ -1,5 +1,5 @@
-INCLUDE "hardware.inc"
-INCLUDE "tiles.inc"
+INCLUDE "inc/hardware.inc"
+INCLUDE "inc/tiles.inc"
 
 SECTION "GameVariables", WRAM0
 wCurKeys: db

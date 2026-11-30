@@ -1,6 +1,6 @@
 SECTION "Tiles", ROM0
 
-INCLUDE "tiles.inc"
+INCLUDE "inc/tiles.inc"
 
 Tile::
 
