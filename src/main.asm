@@ -67,7 +67,7 @@ MemCopy::
 	jp nz, MemCopy
 	ret
 
-; with an xpos loaded into b and a ypos loaded into c
+; expects an xpos loaded into b and a ypos loaded into c
 ; will set hl to the correct tile location
 GetTile::
     ld a, c

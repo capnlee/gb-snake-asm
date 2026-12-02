@@ -9,8 +9,11 @@ wSnakeX: db
 wSnakeY: db
 wTailX: db
 wTailY: db
+wOldTailX: db
+wOldTailY: db
 wOldX: db
 wOldY: db
+wAppleEaten: db
 
 SECTION "Game", ROM0
 
@@ -32,11 +35,12 @@ InitGame::
 	ld [wFrameCounter], a
 	ld [wCurKeys], a
 	ld [wNewKeys], a
+    ld [wAppleEaten], a
     ld a, 8
     ld [wSnakeX], a
     ld [wSnakeY], a
 	ld [wTailY], a
-	ld a, 5
+	ld a, 3
 	ld [wTailX], a 
     ld a, HEAD_R
     ld [wNewDir], a
@@ -105,36 +109,58 @@ DoneDirChecking:
 
     ld a, [wFrameCounter]
     cp 8
-    jp nz, GameUpdate
+    jp nz, StateSelect
     xor a
     ld [wFrameCounter], a
 
-SnakeHeadToBody:
-; turn the previous snake head into a body piece
-    ld a, [wSnakeX]
-    ld b, a
-    ld a, [wSnakeY]
-    ld c, a
-    call GetTile; set hl to the tile pos
-    ld a, [wNewDir]
-    ld b, a
-    ld a, [hl]
-    ld c, a
-    call ChooseBodyPiece
-; draw the snake body piece, replacing the head
-    ld [hl], a
 
-SnakeTailToEmpty:
-; replace the snakes tail with an empty space
+    ld a, [wAppleEaten]
+    cp 1
+    jr nz, .continue
+    xor a
+    ld [wAppleEaten], a
+    jr .skipTailMove
+.continue:
+    ; this section isn't the best written as functions, but it needs to be
+    ; accessed by the dead loop bits so i'm afraid you'll just have to live with it
+    call GetTailTile ; grab the current tail tile and its position in vram
+    ld a, EMPTY
+    ld [hl], a ;delete the tail
+    call UpdateTailPos; update the tail pos based on the direction its facing
+    call GetTile; gets the vram position of the new tail position
+    call CheckTailDirection; draw the new tail piece in the correct spot
+.skipTailMove
+    call UpdateSnakePos; update the snakex and snakey values
+    call CheckNextTile; check if we're dead or have eaten an apple (now that the snake tail has updated)
+    cp STATE_DEAD
+    jr nz, .living
+    ld a, [wOldX]
+    ld [wSnakeX], a
+    ld a, [wOldY]
+    ld [wSnakeY], a
+    call WaitNotVBlank
+    jp StateSelect
+.living
+    call SnakeHeadToBody ; turn the current snake head into a body piece
+    call DrawSnakeHead; draw the new snake head in place
+
+    jp StateSelect
+    
+
+; stores the tail tile in d, also calls GetTile which stores the tile's location in hl
+GetTailTile:
     ld a, [wTailX]
     ld b, a
+    ld [wOldTailX], a
     ld a, [wTailY]
     ld c, a
+    ld [wOldTailY], a
     call GetTile; set hl to the tile pos
     ld a, [hl] ; grab the tail type
     ld d, a
-    ld a, EMPTY
-    ld [hl], a ;delete the tail
+    ret
+
+UpdateTailPos:
     ld a, d
     sub a, 12; switches tail directions to head directions for MoveTile
     ld d, a
@@ -143,7 +169,7 @@ SnakeTailToEmpty:
     ld [wTailX], a
     ld a, c
     ld [wTailY], a
-    call GetTile
+    ret
 
 CheckTailDirection:
     ; the direction the tail was facing is not necessarily the direction it should still be facing
@@ -197,12 +223,15 @@ TailDirRight:
 DoneTailDirChecking:
     add a, 12
     ld [hl], a
+    ret
 
 UpdateSnakePos:
 ; update the wSnakeX and wSnakeY positions
     ld a, [wSnakeX]
+    ld [wOldX], a
     ld b, a
     ld a, [wSnakeY]
+    ld [wOldY], a
     ld c, a
     ld a, [wNewDir]
     ld [wOldDir], a
@@ -212,6 +241,40 @@ UpdateSnakePos:
     ld [wSnakeX], a
     ld a, c
     ld [wSnakeY], a
+    ret
+
+; returns STATE_DEAD in a if the snake died, returns 1 if they ate an apple and EMPTY if it was an empty space
+CheckNextTile:
+    call GetTile
+    ld a, [hl]
+    cp EMPTY
+    jp z, .checked
+    cp APPLE
+    jp z, .apple
+    ld a, STATE_DEAD
+    ld [wGameState], a
+    jp .checked
+.apple
+    ld a, 1
+    ld [wAppleEaten], a
+.checked
+    ret
+
+SnakeHeadToBody:
+; turn the previous snake head into a body piece
+    ld a, [wOldX]
+    ld b, a
+    ld a, [wOldY]
+    ld c, a
+    call GetTile; set hl to the tile pos
+    ld a, [wNewDir]
+    ld b, a
+    ld a, [hl]
+    ld c, a
+    call ChooseBodyPiece
+; draw the snake body piece, replacing the head
+    ld [hl], a
+    ret
 
 DrawSnakeHead:
 ; get the tile position of the snake
@@ -223,8 +286,74 @@ DrawSnakeHead:
 ; draw the snakes head
     ld a, [wNewDir]
     ld [hl], a
+    ret
 
-SkipUpdate:
+InitDead::
+
+    ld a, STATE_DEAD_UPDATE
+    ld [wGameState], a
+
+DeadUpdate::
+
+    call WaitVBlank
+
+    ld a, [wFrameCounter]
+    inc a
+    ld [wFrameCounter], a
+    cp 8
+    jp nz, .done
+    xor a
+    ld [wFrameCounter], a
+
+    call GetTailTile
+    call UpdateTailPos ; updates the tails x and y coords
+
+    ld a, [wSnakeX]
+    ld hl, wTailX
+    cp [hl]
+    jp nz, .notdone
+    ld a, [wSnakeY]
+    ld hl, wTailY
+    cp [hl]
+    jp nz, .notdone
+
+    ld a, STATE_TITLESCREEN
+    ld [wGameState], a
+    call FadeOutLoop
+    jp StateSelect
+
+.notdone
+
+    ; draw the new tile
+    ld a, [wOldTailX]
+    ld b, a
+    ld a, [wOldTailY]
+    ld c, a
+    call GetTile
+    ld a, [hl]
+    sub a, 12
+    ld d, a
+    ld a, [wTailX]
+    ld b, a
+    ld a, [wTailY]
+    ld c, a
+    call GetTile
+    call CheckTailDirection; draw the new tail piece in the correct spot
+
+    ; erase the old tile
+    ld a, [wOldTailX]
+    ld b, a
+    ld a, [wOldTailY]
+    ld c, a
+    call GetTile
+    ld a, EMPTY
+    ld [hl], a
+
+    ld a, EMPTY
+    ld [hl], a ;delete the tail
+
+.done
+    call WaitNotVBlank
     jp StateSelect
 
 ; b = the next head direction
@@ -263,48 +392,48 @@ ChooseBodyPiece.DoneFlipping:
 MoveOneTile:
     ld a, d
     sub a, HEAD_L
-    jp nz, MoveOneTile.CheckMoveRight
-MoveOneTile.MoveLeft:
+    jp nz, .CheckMoveRight
+.MoveLeft:
     ld a, b
     sub a, 1
-    jp nc, MoveOneTile.MoveLeftNoWrap
+    jp nc, .MoveLeftNoWrap
     ld a, SCREEN_WIDTH
 	dec a
-MoveOneTile.MoveLeftNoWrap:
+.MoveLeftNoWrap:
     ld b, a
     ret
-MoveOneTile.CheckMoveRight:
+.CheckMoveRight:
     ld a, d
     sub a, HEAD_R
-    jp nz, MoveOneTile.CheckMoveUp
-MoveOneTile.MoveRight:
+    jp nz, .CheckMoveUp
+.MoveRight:
     ld a, b
     inc a
 	cp SCREEN_WIDTH
-    jp nz, MoveOneTile.MoveRightNoWrap
+    jp nz, .MoveRightNoWrap
     xor a
-MoveOneTile.MoveRightNoWrap:
+.MoveRightNoWrap:
     ld b, a
     ret
-MoveOneTile.CheckMoveUp:
+.CheckMoveUp:
     ld a, d
     sub a, HEAD_U
-    jp nz, MoveOneTile.CheckMoveDown
-MoveOneTile.MoveUp:
+    jp nz, .CheckMoveDown
+.MoveUp:
 	ld a, c
 	sub a, 1
-	jp nc, MoveOneTile.MoveUpNoWrap
+	jp nc, .MoveUpNoWrap
 	ld a, SCREEN_HEIGHT
 	dec a
-MoveOneTile.MoveUpNoWrap:
+.MoveUpNoWrap:
 	ld c, a
 	ret
-MoveOneTile.CheckMoveDown:
+.CheckMoveDown:
 	ld a, c
 	inc a
 	cp SCREEN_HEIGHT
-	jp nz, MoveOneTile.MoveDownNoWrap
+	jp nz, .MoveDownNoWrap
 	xor a
-MoveOneTile.MoveDownNoWrap:
+.MoveDownNoWrap:
 	ld c, a
 	ret

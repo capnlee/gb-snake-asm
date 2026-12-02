@@ -47,13 +47,15 @@ InitTitleScreen::
     ld [wGameState], a
 
 ; During the first (blank) frame, initialise display registers
-	ld a, %11100100
+	ld a, %00000000
 	ld [rBGP], a
-	ld a, %11100100
-	ld [rOBP0], a
+	; ld a, %11100100
+	; ld [rOBP0], a
 
     ld a, STATE_TITLESCREEN_UPDATE
     ld [wGameState], a
+
+    call FadeInLoop
 
 TitleScreenUpdate::
 
