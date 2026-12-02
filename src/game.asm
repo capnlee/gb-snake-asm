@@ -5,6 +5,18 @@ INCLUDE "inc/states.inc"
 SECTION "Game", ROM0
 
 InitGame::
+; Copy tile map
+    ld de, TileMap
+    ld hl, TILEMAP0
+    ld bc, TileMapEnd - TileMap
+    call MemCopy
+
+    ; turn the screen back on
+	ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON
+	ld [rLCDC], a
+
+    call FadeInLoop
+
 ; inialise global variables
 	xor a
 	ld [wFrameCounter], a

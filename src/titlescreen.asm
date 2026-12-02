@@ -1,3 +1,6 @@
+SECTION "TitleScreenVariables", WRAM0
+wFlashOn:: db
+
 SECTION "TitleScreen", ROM0
 
 INCLUDE "inc/hardware.inc"
@@ -5,6 +8,8 @@ INCLUDE "inc/tiles.inc"
 INCLUDE "inc/states.inc"
 
 InitTitleScreen::
+    xor a
+    ld [wFlashOn], a
 ; Do not turn the LCD off outside of VBlank 
     call WaitVBlank
 
@@ -51,27 +56,56 @@ InitTitleScreen::
     ld [wGameState], a
 
 TitleScreenUpdate::
+
+    ; if we're in vblank then flash text
+    ld a, [rLY]
+	cp 144
+    jp nc, CheckFlashText
+
+CheckStartDown:
     call UpdateKeys
     ld a, [wCurKeys]
     and PAD_START
-    jr z, TitleScreenUpdate
+    jp z, StateSelect
 
+StartGame:
     ld a, STATE_GAME
     ld [wGameState], a
-    
+
     call FadeOutLoop
 	xor a
 	ld [rLCDC], a
 
-; Copy tile map
-    ld de, TileMap
-    ld hl, TILEMAP0
-    ld bc, TileMapEnd - TileMap
+    jp StateSelect
+
+CheckFlashText:
+    ld a, [wFrameCounter]
+    inc a
+    ld [wFrameCounter], a
+
+    cp 30
+    jp nz, DoneFlashText
+
+    xor a
+    ld [wFrameCounter], a
+
+; load either the flash on or flash off positions
+    ld a, [wFlashOn]
+    cp 1
+    jp z, FlashOn
+FlashOff:
+    ld de, PressStartOff
+    jp CopyTileMap
+FlashOn:
+    ld de, PressStartOn
+CopyTileMap:
+    ld hl, TILEMAP0 + $1C4
+    ld bc, PressStartOnEnd - PressStartOn
     call MemCopy
 
-	ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON
-	ld [rLCDC], a
-
-    call FadeInLoop
-
+    ld a, [wFlashOn]
+    xor 1
+    ld [wFlashOn], a
+DoneFlashText:
+    call WaitNotVBlank ;wait until not vblank so we don't do loads of checks in a single vblank period
     jp StateSelect
