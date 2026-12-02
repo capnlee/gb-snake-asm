@@ -454,8 +454,8 @@ FadeOutLoop:
     push af
     push bc
     push de
-    ld de, FadeOutPalettes
-    ld c, FadeOutPalettesEnd - FadeOutPalettes
+    ld de, FadePalettes + 1
+    ld c, FadePalettesEnd - FadePalettes - 1
 FadeOutLoop.Loop
     ld b, 4
 FadeOutLoop.Wait:
@@ -473,16 +473,16 @@ FadeOutLoop.Wait:
     pop af
     ret
 
-FadeOutPalettes:
-    db %10010000, %01000000, %00000000
-FadeOutPalettesEnd:
+FadePalettes:
+    db %11100100, %10010000, %01000000, %00000000
+FadePalettesEnd:
 
 FadeInLoop:
     push af
     push bc
     push de
-    ld de, FadeInPalettes
-    ld c, FadeInPalettesEnd - FadeInPalettes
+    ld de, FadePalettesEnd - 1
+    ld c, FadePalettesEnd - FadePalettes
 FadeInLoop.Loop
     ld b, 4
 FadeInLoop.Wait:
@@ -492,17 +492,13 @@ FadeInLoop.Wait:
     jr nz, FadeInLoop.Wait
     ld a, [de]
     ld [rBGP], a
-    inc de
+    dec de
     dec c
     jr nz, FadeInLoop.Loop
     pop de
     pop bc
     pop af
     ret
-
-FadeInPalettes:
-    db %01000000, %10010000, %11100100
-FadeInPalettesEnd:
 
 SECTION "Counter", WRAM0
 wFrameCounter: db
