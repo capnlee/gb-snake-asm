@@ -2,6 +2,16 @@ INCLUDE "inc/hardware.inc"
 INCLUDE "inc/tiles.inc"
 INCLUDE "inc/states.inc"
 
+SECTION "GameVariables", WRAM0
+wNewDir: db
+wOldDir: db
+wSnakeX: db
+wSnakeY: db
+wTailX: db
+wTailY: db
+wOldX: db
+wOldY: db
+
 SECTION "Game", ROM0
 
 InitGame::
@@ -17,7 +27,7 @@ InitGame::
 
     call FadeInLoop
 
-; inialise global variables
+; reset variables
 	xor a
 	ld [wFrameCounter], a
 	ld [wCurKeys], a

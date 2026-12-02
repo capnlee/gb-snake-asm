@@ -2,18 +2,11 @@ INCLUDE "inc/hardware.inc"
 INCLUDE "inc/tiles.inc"
 INCLUDE "inc/states.inc"
 
-SECTION "GameVariables", WRAM0
+SECTION "GlobalVariables", WRAM0
 wCurKeys:: db
 wNewKeys:: db
 wGameState:: db
 wFrameCounter:: db
-
-wNewDir:: db
-wOldDir:: db
-wSnakeX:: db
-wSnakeY:: db
-wTailX:: db
-wTailY:: db
 
 SECTION "Header", ROM0[$100]
 
