@@ -18,16 +18,16 @@ Tile::
     INCBIN "gfx/2bpp/body_h.2bpp"
 ; BODY_TURN_D_L
     INCBIN "gfx/2bpp/body_turn_d_l.2bpp"
-; EMPTY
-    INCBIN "gfx/2bpp/empty.2bpp"
+; A
+    INCBIN "gfx/2bpp/a.2bpp"
 ; HEAD_U
     INCBIN "gfx/2bpp/head_u.2bpp"
 ; BODY_TURN_U_R
     INCBIN "gfx/2bpp/body_turn_u_r.2bpp"
 ; BODY_V
     INCBIN "gfx/2bpp/body_v.2bpp"
-; EMPTY
-    INCBIN "gfx/2bpp/empty.2bpp"
+; E
+    INCBIN "gfx/2bpp/e.2bpp"
 ; BODY_TURN_L_U
     INCBIN "gfx/2bpp/body_turn_l_u.2bpp"
 ;TAIL_R
@@ -38,14 +38,16 @@ Tile::
     INCBIN "gfx/2bpp/apple.2bpp"
 ; TAIL_L
     INCBIN "gfx/2bpp/tail_l.2bpp"
-; EMPTY
-    INCBIN "gfx/2bpp/empty.2bpp"
-; EMPTY
-    INCBIN "gfx/2bpp/empty.2bpp"
-; EMPTY
-    INCBIN "gfx/2bpp/empty.2bpp"
+; P
+    INCBIN "gfx/2bpp/p.2bpp"
+; R
+    INCBIN "gfx/2bpp/r.2bpp"
+; S
+    INCBIN "gfx/2bpp/s.2bpp"
 ; TAIL_U
     INCBIN "gfx/2bpp/tail_u.2bpp"
+; T
+    INCBIN "gfx/2bpp/t.2bpp"
 
 TileEnd::
 
@@ -85,7 +87,7 @@ TitleScreenMap::
     DB BODY_H, BODY_TURN_L_U, EMPTY, BODY_TURN_U_R, BODY_H, BODY_TURN_L_U, EMPTY, BODY_TURN_U_R, BODY_H, BODY_TURN_L_U, EMPTY, BODY_TURN_U_R, BODY_H, BODY_TURN_L_U, EMPTY, BODY_TURN_U_R, BODY_H, BODY_TURN_L_U, EMPTY, BODY_TURN_U_R, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     DB EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     DB EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-    DB EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    DB EMPTY, EMPTY, EMPTY, EMPTY, LETTER_P, LETTER_R, LETTER_E, LETTER_S, LETTER_S, EMPTY, LETTER_S, LETTER_T, LETTER_A, LETTER_R, LETTER_T, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     DB EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     DB EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     DB EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
