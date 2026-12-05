@@ -113,7 +113,25 @@ DoneDirChecking:
     xor a
     ld [wFrameCounter], a
 
+; spawn an apple if we've eaten one on a previous frame
+    ld a, [wAppleEaten]
+    cp 1
+    jr nz, AppleSpawnDone
+SpawnApple:
+    call RandomPosX
+    ld b, a
+    push bc
+    call RandomPosY
+    pop bc
+    ld c, a
+    call GetTile
+    ld a, [hl]
+    cp EMPTY
+    jr nz, SpawnApple
+    ld [hl], APPLE
+AppleSpawnDone:
 
+; don't move the tail if we have eaten an apple
     ld a, [wAppleEaten]
     cp 1
     jr nz, .continue
@@ -300,7 +318,7 @@ DeadUpdate::
     ld a, [wFrameCounter]
     inc a
     ld [wFrameCounter], a
-    cp 8
+    cp 2
     jp nz, .done
     xor a
     ld [wFrameCounter], a
@@ -437,3 +455,33 @@ MoveOneTile:
 .MoveDownNoWrap:
 	ld c, a
 	ret
+
+RandomPosX:
+.loop
+    call Rand
+    cp 240
+    jr nc, .loop      ; Retry if A >= 240
+
+    ld b, 20
+.reduce
+    cp b
+    jr c, .done       ; A is now 0–19
+    sub b
+    jr .reduce
+.done
+    ret
+
+RandomPosY:
+.loop
+    call Rand
+    cp 252
+    jr nc, .loop      ; Retry if A >= 252
+
+    ld b, 18
+.reduce
+    cp b
+    jr c, .done       ; A is now 0–19
+    sub b
+    jr .reduce
+.done
+    ret
