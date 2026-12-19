@@ -1,6 +1,7 @@
 INCLUDE "inc/hardware.inc"
 INCLUDE "inc/tiles.inc"
 INCLUDE "inc/states.inc"
+INCLUDE "inc/game.inc"
 
 SECTION "GameVariables", WRAM0
 wNewDir: db
@@ -414,9 +415,9 @@ MoveOneTile:
 .MoveLeft:
     ld a, b
     sub a, 1
-    jp nc, .MoveLeftNoWrap
-    ld a, SCREEN_WIDTH
-	dec a
+    cp GAME_AREA_LEFT - 1
+    jp nz, .MoveLeftNoWrap
+    ld a, GAME_AREA_RIGHT - 1
 .MoveLeftNoWrap:
     ld b, a
     ret
@@ -427,9 +428,9 @@ MoveOneTile:
 .MoveRight:
     ld a, b
     inc a
-	cp SCREEN_WIDTH
+	cp GAME_AREA_RIGHT
     jp nz, .MoveRightNoWrap
-    xor a
+    ld a, GAME_AREA_LEFT
 .MoveRightNoWrap:
     ld b, a
     ret
@@ -440,18 +441,18 @@ MoveOneTile:
 .MoveUp:
 	ld a, c
 	sub a, 1
-	jp nc, .MoveUpNoWrap
-	ld a, SCREEN_HEIGHT
-	dec a
+    cp GAME_AREA_TOP - 1
+	jp nz, .MoveUpNoWrap
+	ld a, GAME_AREA_BOTTOM - 1
 .MoveUpNoWrap:
 	ld c, a
 	ret
 .CheckMoveDown:
 	ld a, c
 	inc a
-	cp SCREEN_HEIGHT
+	cp GAME_AREA_BOTTOM
 	jp nz, .MoveDownNoWrap
-	xor a
+	ld a, GAME_AREA_TOP
 .MoveDownNoWrap:
 	ld c, a
 	ret
@@ -459,29 +460,35 @@ MoveOneTile:
 RandomPosX:
 .loop
     call Rand
-    cp 240
-    jr nc, .loop      ; Retry if A >= 240
+    IF RAND_X_LIMIT < 256
+        cp RAND_X_LIMIT
+        jr nc, .loop
+    ENDC
 
-    ld b, 20
+    ld b, RAND_X_RANGE
 .reduce
     cp b
-    jr c, .done       ; A is now 0–19
+    jr c, .done
     sub b
     jr .reduce
 .done
+    add a, MIN_RAND_X
     ret
 
 RandomPosY:
 .loop
     call Rand
-    cp 252
-    jr nc, .loop      ; Retry if A >= 252
+    IF RAND_Y_LIMIT < 256
+        cp RAND_Y_LIMIT
+        jr nc, .loop
+    ENDC
 
-    ld b, 18
+    ld b, RAND_Y_RANGE
 .reduce
     cp b
-    jr c, .done       ; A is now 0–19
+    jr c, .done
     sub b
     jr .reduce
 .done
+    add a, MIN_RAND_Y
     ret
