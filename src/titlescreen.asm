@@ -1,5 +1,5 @@
 SECTION "TitleScreenVariables", WRAM0
-wFlashOn:: db
+wFlashOn:: ds 1
 
 SECTION "TitleScreen", ROM0
 

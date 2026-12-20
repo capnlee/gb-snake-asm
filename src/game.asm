@@ -4,17 +4,17 @@ INCLUDE "inc/states.inc"
 INCLUDE "inc/game.inc"
 
 SECTION "GameVariables", WRAM0
-wNewDir: db
-wOldDir: db
-wSnakeX: db
-wSnakeY: db
-wTailX: db
-wTailY: db
-wOldTailX: db
-wOldTailY: db
-wOldX: db
-wOldY: db
-wAppleEaten: db
+wNewDir: ds 1
+wOldDir: ds 1
+wSnakeX: ds 1
+wSnakeY: ds 1
+wTailX: ds 1
+wTailY: ds 1
+wOldTailX: ds 1
+wOldTailY: ds 1
+wOldX: ds 1
+wOldY: ds 1
+wAppleEaten: ds 1
 
 SECTION "Game", ROM0
 

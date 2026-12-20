@@ -3,10 +3,10 @@ INCLUDE "inc/tiles.inc"
 INCLUDE "inc/states.inc"
 
 SECTION "GlobalVariables", WRAM0
-wCurKeys:: db
-wNewKeys:: db
-wGameState:: db
-wFrameCounter:: db
+wCurKeys:: ds 1
+wNewKeys:: ds 1
+wGameState:: ds 1
+wFrameCounter:: ds 1
 randstate:: ds 4
 
 SECTION "Header", ROM0[$100]
