@@ -48,6 +48,26 @@ Tile::
     INCBIN "gfx/2bpp/tail_u.2bpp"
 ; TITLE_T
     INCBIN "gfx/2bpp/title_t.2bpp"
+; SCORE_0
+    INCBIN "gfx/2bpp/score_0.2bpp"
+; SCORE_1
+    INCBIN "gfx/2bpp/score_1.2bpp"
+; SCORE_2
+    INCBIN "gfx/2bpp/score_2.2bpp"
+; SCORE_3
+    INCBIN "gfx/2bpp/score_3.2bpp"
+; SCORE_4
+    INCBIN "gfx/2bpp/score_4.2bpp"
+; SCORE_5
+    INCBIN "gfx/2bpp/score_5.2bpp"
+; SCORE_6
+    INCBIN "gfx/2bpp/score_6.2bpp"
+; SCORE_7
+    INCBIN "gfx/2bpp/score_7.2bpp"
+; SCORE_8
+    INCBIN "gfx/2bpp/score_8.2bpp"
+; SCORE_9
+    INCBIN "gfx/2bpp/score_9.2bpp"
 
 TileEnd::
 
