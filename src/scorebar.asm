@@ -5,19 +5,18 @@ SECTION "ScoreBar", ROM0
 
 ; sets current score to 0
 ResetScore::
-    xor a
     ld hl, wCurScore
     call _ResetScore
     ret
 
 ; i'll update this with fram stuff in a bit
 OnInit::
-    xor a
     ld hl, wTopScore
     call _ResetScore
     ret
 
 _ResetScore:
+    xor a
     ld [hl+], a
     ld [hl+], a
     ld [hl+], a
