@@ -1,7 +1,13 @@
+; set the limits to the play area
+; all are in tiles
 DEF GAME_AREA_TOP EQU 1
 DEF GAME_AREA_BOTTOM EQU 17
 DEF GAME_AREA_LEFT EQU 1
 DEF GAME_AREA_RIGHT EQU 19
+
+; sets the game speed
+; the game will step every x frames
+DEF GAME_UPDATE_RATE EQU 6
 
 DEF MIN_RAND_X EQU GAME_AREA_LEFT
 DEF MAX_RAND_X EQU GAME_AREA_RIGHT

@@ -109,7 +109,7 @@ DoneDirChecking:
 
 
     ld a, [wFrameCounter]
-    cp 8
+    cp GAME_UPDATE_RATE
     jp nz, StateSelect
     xor a
     ld [wFrameCounter], a
