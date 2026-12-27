@@ -19,6 +19,7 @@ SECTION "Header", ROM0[$100]
 
 EntryPoint:
     xor a
+    call OnInit
     ld [wGameState], a
 
 StateSelect::

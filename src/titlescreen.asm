@@ -29,6 +29,10 @@ InitTitleScreen::
     ld bc, TitleScreenMapEnd - TitleScreenMap
     call MemCopy
 
+    ld hl, $9A08 
+    ld de, wTopScore
+    call DrawScore
+
 ; not currently using sprites so i'm commenting this out for a bit
 ; Clear all sprites (this area of memory may be random after boot-up)
 ; 	ld a, 0

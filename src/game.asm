@@ -390,6 +390,7 @@ InitDead::
 
     ld a, STATE_DEAD_UPDATE
     ld [wGameState], a
+    call SetTopScore
 
 DeadUpdate::
 

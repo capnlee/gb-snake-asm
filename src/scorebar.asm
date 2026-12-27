@@ -7,6 +7,17 @@ SECTION "ScoreBar", ROM0
 ResetScore::
     xor a
     ld hl, wCurScore
+    call _ResetScore
+    ret
+
+; i'll update this with fram stuff in a bit
+OnInit::
+    xor a
+    ld hl, wTopScore
+    call _ResetScore
+    ret
+
+_ResetScore:
     ld [hl+], a
     ld [hl+], a
     ld [hl+], a
@@ -60,6 +71,18 @@ CompareScore::
 .highLarger:
     xor a
     ret
+
+SetTopScore::
+    call CompareScore
+    cp 1
+    jp z, .needsUpdating
+    ret
+.needsUpdating:
+     ld hl, wTopScore
+     ld de, wCurScore
+     ld bc, 4
+     call MemCopy
+     ret
 
 ; expects you to call only during vblank
 ; set de to the address of the score (4-bytes)
