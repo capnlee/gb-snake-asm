@@ -1,5 +1,5 @@
 {
     "scripts": {
-        "build": "taskkill /IM bgb.exe & wsl ./build.sh & bgb dist/snake.gb"
+        "build": "taskkill /IM bgb.exe 1>nul 2>&1 & wsl ./build.sh & bgb dist/snake.gb"
     }
 }
