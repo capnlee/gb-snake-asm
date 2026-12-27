@@ -4,8 +4,7 @@ INCLUDE "inc/states.inc"
 INCLUDE "inc/game.inc"
 
 SECTION "GameVariables", WRAM0
-wNewDir: ds 1
-wOldDir: ds 1
+wDir: ds 1
 wSnakeX: ds 1
 wSnakeY: ds 1
 wTailX: ds 1
@@ -15,6 +14,11 @@ wOldTailY: ds 1
 wOldX: ds 1
 wOldY: ds 1
 wAppleEaten: ds 1
+
+wTileLeft: ds 1
+wTileUp: ds 1
+wTileRight: ds 1
+wTileDown: ds 1
 
 SECTION "Game", ROM0
 
@@ -37,15 +41,18 @@ InitGame::
 	ld [wCurKeys], a
 	ld [wNewKeys], a
     ld [wAppleEaten], a
+    ld [wTileRight], a
+    ld [wTileDown], a
+    ld [wTileUp], a
     ld a, 8
+    ld [wTileLeft], a ; don't allow a left move before the first update
     ld [wSnakeX], a
     ld [wSnakeY], a
 	ld [wTailY], a
 	ld a, 3
 	ld [wTailX], a 
     ld a, HEAD_R
-    ld [wNewDir], a
-    ld [wOldDir], a
+    ld [wDir], a
 
     ld a, STATE_GAME_UPDATE
     ld [wGameState], a
@@ -65,44 +72,60 @@ CheckLeft:
     ld a, [wNewKeys]
     and a, PAD_LEFT
     jp z, CheckRight
-    ld a, [wOldDir]
-    cp HEAD_R
-    jp z, CheckRight
+    ld a, [wTileLeft]
+    cp EMPTY
+    jp z, .clear
+    cp APPLE
+    jp z, .clear
+    jp CheckRight
+.clear:
     ld a, HEAD_L
-    ld [wNewDir], a
+    ld [wDir], a
     jp DoneDirChecking
 
 CheckRight:
     ld a, [wNewKeys]
     and a, PAD_RIGHT
     jp z, CheckUp
-    ld a, [wOldDir]
-    cp HEAD_L
-    jp z, CheckUp
+    ld a, [wTileRight]
+    cp EMPTY
+    jp z, .clear
+    cp APPLE
+    jp z, .clear
+    jp CheckUp
+.clear:
     ld a, HEAD_R
-    ld [wNewDir], a
+    ld [wDir], a
     jp DoneDirChecking
 
 CheckUp:
     ld a, [wNewKeys]
     and a, PAD_UP
     jp z, CheckDown
-    ld a, [wOldDir]
-    cp HEAD_D
-    jp z, CheckDown
+    ld a, [wTileUp]
+    cp EMPTY
+    jp z, .clear
+    cp APPLE
+    jp z, .clear
+    jp CheckDown
+.clear:
     ld a, HEAD_U
-    ld [wNewDir], a
+    ld [wDir], a
     jp DoneDirChecking
 
 CheckDown:
     ld a, [wNewKeys]
     and a, PAD_DOWN
     jp z, DoneDirChecking
-    ld a, [wOldDir]
-    cp HEAD_U
-    jp z, DoneDirChecking
+    ld a, [wTileDown]
+    cp EMPTY
+    jp z, .clear
+    cp APPLE
+    jp z, .clear
+    jp DoneDirChecking
+.clear:
     ld a, HEAD_D
-    ld [wNewDir], a
+    ld [wDir], a
 
 DoneDirChecking:
     call WaitVBlank
@@ -252,8 +275,7 @@ UpdateSnakePos:
     ld a, [wSnakeY]
     ld [wOldY], a
     ld c, a
-    ld a, [wNewDir]
-    ld [wOldDir], a
+    ld a, [wDir]
     ld d, a
     call MoveOneTile
     ld a, b
@@ -286,7 +308,7 @@ SnakeHeadToBody:
     ld a, [wOldY]
     ld c, a
     call GetTile; set hl to the tile pos
-    ld a, [wNewDir]
+    ld a, [wDir]
     ld b, a
     ld a, [hl]
     ld c, a
@@ -303,8 +325,58 @@ DrawSnakeHead:
     ld c, a
     call GetTile
 ; draw the snakes head
-    ld a, [wNewDir]
+    ld a, [wDir]
     ld [hl], a
+    call UpdateTileNeighbours
+    ret
+
+UpdateTileNeighbours:
+    inc b
+    call GetTileWrap
+    ld a, [hl]
+    ld [wTileRight], a
+    dec b
+    inc c
+    call GetTileWrap
+    ld a, [hl]
+    ld [wTileDown], a
+    dec b
+    dec c
+    call GetTileWrap
+    ld a, [hl]
+    ld [wTileLeft], a
+    inc b
+    dec c
+    call GetTileWrap
+    ld a, [hl]
+    ld [wTileUp], a
+    ret
+
+GetTileWrap:
+.left:
+    ld a, b
+    cp GAME_AREA_LEFT
+    jp nc, .right
+    ld a, GAME_AREA_RIGHT-1
+    jp .up
+.right:
+    cp GAME_AREA_RIGHT
+    jp c, .up
+    ld a, GAME_AREA_LEFT
+.up:
+    ld b, a
+    ld a, c
+    cp GAME_AREA_TOP
+    jp nc, .down
+    ld a, GAME_AREA_BOTTOM-1
+    jp .done
+.down:
+    cp GAME_AREA_BOTTOM
+    jp c, .done
+    ld a, GAME_AREA_TOP
+.done:
+    ld c, a
+    call GetTile
     ret
 
 InitDead::
