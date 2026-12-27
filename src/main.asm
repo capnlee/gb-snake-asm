@@ -7,6 +7,8 @@ wCurKeys:: ds 1
 wNewKeys:: ds 1
 wGameState:: ds 1
 wFrameCounter:: ds 1
+wCurScore:: ds 4
+wTopScore:: ds 4
 randstate:: ds 4
 
 SECTION "Header", ROM0[$100]

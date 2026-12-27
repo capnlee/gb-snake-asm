@@ -44,6 +44,7 @@ InitGame::
     ld [wTileRight], a
     ld [wTileDown], a
     ld [wTileUp], a
+    call ResetScore
     ld a, 8
     ld [wTileLeft], a ; don't allow a left move before the first update
     ld [wSnakeX], a
@@ -176,6 +177,7 @@ AppleSpawnDone:
     call CheckNextTile; check if we're dead or have eaten an apple (now that the snake tail has updated)
     cp STATE_DEAD
     jr nz, .living
+.dead:
     ld a, [wOldX]
     ld [wSnakeX], a
     ld a, [wOldY]
@@ -186,6 +188,9 @@ AppleSpawnDone:
     call SnakeHeadToBody ; turn the current snake head into a body piece
     call DrawSnakeHead; draw the new snake head in place
 
+	ld de, wCurScore
+	ld hl, $9800
+    call DrawScore
     jp StateSelect
     
 
@@ -296,6 +301,8 @@ CheckNextTile:
     ld [wGameState], a
     jp .checked
 .apple
+    ld b, GAME_POINTS_PER_APPLE
+    call AddToScore
     ld a, 1
     ld [wAppleEaten], a
 .checked
