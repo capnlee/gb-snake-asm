@@ -3,13 +3,17 @@ INCLUDE "inc/tiles.inc"
 INCLUDE "inc/states.inc"
 
 SECTION "GlobalVariables", WRAM0
-wCurKeys:: ds 1
-wNewKeys:: ds 1
-wGameState:: ds 1
+wCurKeys::      ds 1
+wNewKeys::      ds 1
+wGameState::    ds 1
 wFrameCounter:: ds 1
-wCurScore:: ds 4
-wTopScore:: ds 4
-randstate:: ds 4
+wCurScore::     ds 4
+wTopScore::     ds 4
+wRandState::    ds 4
+
+SECTION "SaveData", SRAM[$A000]
+sScoreVersion:: ds 1
+sTopScore::     ds 4
 
 SECTION "Header", ROM0[$100]
 
@@ -18,8 +22,8 @@ SECTION "Header", ROM0[$100]
 	ds $150 - @, 0 ; Make room for the header
 
 EntryPoint:
+    call LoadScore
     xor a
-    call OnInit
     ld [wGameState], a
 
 StateSelect::
@@ -97,7 +101,7 @@ GetTile::
 ; C=state bits 23-16, HL trashed
 Rand::
   ; Add 0xB3 then multiply by 0x01010101
-  ld hl, randstate+0
+  ld hl, wRandState+0
   ld a, [hl]
   add a, $B3
   ld [hl+], a

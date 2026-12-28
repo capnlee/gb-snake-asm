@@ -1,7 +1,9 @@
-*.gbr
-*.o
+*.2bpp
 *.ai.asm
 *.gb
 *.gbc
+*.gbr
+*.o
+*.sav
+*.srm
 *.sym
-*.2bpp

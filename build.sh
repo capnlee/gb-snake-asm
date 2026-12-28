@@ -22,5 +22,6 @@ if [ "${#object_files[@]}" -eq 0 ]; then
 fi
 
 rgblink -o dist/snake.gb "${object_files[@]}"
-rgbfix -v -p 0xFF dist/snake.gb 
+# -m defines mbc1, -r defines 8kb of sram
+rgbfix -v -p 0xFF -m 0x03 -r 0x02 dist/snake.gb 
 rgblink -n dist/snake.sym "${object_files[@]}"

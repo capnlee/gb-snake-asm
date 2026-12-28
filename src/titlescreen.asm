@@ -35,7 +35,7 @@ InitTitleScreen::
 
 ; not currently using sprites so i'm commenting this out for a bit
 ; Clear all sprites (this area of memory may be random after boot-up)
-; 	ld a, 0
+; 	xor a
 ; 	ld b, 160
 ; 	ld hl, STARTOF(OAM)
 ; ClearOAM:

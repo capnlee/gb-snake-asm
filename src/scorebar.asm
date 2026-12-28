@@ -1,5 +1,6 @@
 INCLUDE "inc/hardware.inc"
 INCLUDE "inc/tiles.inc"
+INCLUDE "inc/scorebar.inc"
 
 SECTION "ScoreBar", ROM0
 
@@ -9,17 +10,34 @@ ResetScore::
     call _ResetScore
     ret
 
-; i'll update this with fram stuff in a bit
-OnInit::
+; i'll update this with sram stuff in a bit
+LoadScore::
     ld hl, wTopScore
     call _ResetScore
+    ld a, RAMG_SRAM_ENABLE
+    ld [rRAMG], a
+    ld a, [sScoreVersion]
+    cp SCORE_VERSION
+    jp nz, .done
+    ld hl, wTopScore
+    ld bc, sTopScore
+    ld d, 4
+.loop:
+    ld a, [bc]
+    ld [hli], a
+    inc bc
+    dec d
+    jp nz, .loop
+.done:
+    ld a, RAMG_SRAM_DISABLE
+    ld [rRAMG], a
     ret
 
 _ResetScore:
     xor a
-    ld [hl+], a
-    ld [hl+], a
-    ld [hl+], a
+    ld [hli], a
+    ld [hli], a
+    ld [hli], a
     ld [hl], a
     ret
 
@@ -48,7 +66,7 @@ AddToScore::
 
 ; compares wCurScore to wTopScore
 ; returns 1 in the a register if current score beats top score
-CompareScore::
+CompareScore:
     ld hl, wCurScore
     ld de, wTopScore
     ld c, 3 ; repeat 3 times
@@ -81,6 +99,7 @@ SetTopScore::
      ld de, wCurScore
      ld bc, 4
      call MemCopy
+     call SaveScore
      ret
 
 ; expects you to call only during vblank
@@ -98,4 +117,23 @@ DrawScore::
     inc de
     jp .loop
 .done:
+    ret
+
+SaveScore:
+    ld a, RAMG_SRAM_ENABLE
+    ld [rRAMG], a
+    ld hl, sScoreVersion
+    ld a, SCORE_VERSION
+    ld [hl], a
+    ld hl, sTopScore
+    ld bc, wTopScore
+    ld d, 4
+.loop:
+    ld a, [bc]
+    ld [hli], a
+    inc bc
+    dec d
+    jp nz, .loop
+    ld a, RAMG_SRAM_DISABLE
+    ld [rRAMG], a
     ret
